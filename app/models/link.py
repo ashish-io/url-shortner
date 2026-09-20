@@ -1,6 +1,8 @@
 from sqlmodel import SQLModel, Field
 from datetime import datetime
 
+from ..core.config import settings
+
 class Link(SQLModel, table = True):
   id: int | None = Field(default = None, primary_key = True)
   long_url : str
@@ -11,6 +13,10 @@ class Link(SQLModel, table = True):
 class LinkCreate(SQLModel):
   long_url: str
   
+class LinkView(SQLModel):
+  long_url: str
+  short_url: str
+  created_at: datetime
 
 
 

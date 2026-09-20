@@ -1,21 +1,32 @@
 from ..models.user import User, UserView
+from ..models.link import LinkView, Link
 from ..core.database import get_session
 from ..utilities.token_creation import verify_token
+from ..core.config import settings
+
+
 from fastapi import APIRouter,Depends, HTTPException
 from sqlmodel import select, Session
 
 router = APIRouter()
 
-@router.get("/user/{user_id}",response_model =  UserView)
-def get_one_user(user_id: int, session:Session = Depends(get_session), current_user: User = Depends(verify_token)):
 
-  user = session.get(User, user_id)
+@router.get("/user/mylinks", response_model=list[LinkView])
+def get_mine_links(session: Session = Depends(get_session), current_user: User = Depends(verify_token)):
 
-  if not user:
-    raise HTTPException(status_code = 404, detail = "User do not exists")
-  
-  return user
+    user_id = current_user.id
 
-@router.get("/test")
-def test():
-    return {"message": "Hello from FastAPI"}
+    links = session.exec(select(Link).where(Link.created_by == user_id)).all()
+
+    link_views = [
+        LinkView(
+            long_url=link.long_url,
+            short_url=f"{settings.base_url}/{link.short_code}",
+            created_at=link.created_at,
+        )
+        for link in links
+    ]
+
+    return link_views
+
+   

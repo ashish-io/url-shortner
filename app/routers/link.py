@@ -43,6 +43,35 @@ def redirect_to_long_url(short_code: str, session: Session = Depends(get_session
       return RedirectResponse(url=result.long_url, status_code=302)
     
 
+@router.delete("/link/{short_code}")
+def delete_short_link(short_code: str, session: Session = Depends(get_session), current_user: User = Depends(verify_token)):
+
+  #first delete in datbase 
+
+
+  row_to_be_deleted = session.exec(select(Link).where(Link.short_code == short_code)).first()
+
+  if row_to_be_deleted is None:
+      raise HTTPException(status_code=404, detail="This short link doesn't exist")
+
+  if not row_to_be_deleted.created_by == current_user.id:
+    raise HTTPException(status_code=403, detail="You cannot delete someone else link")
+
+  
+
+  session.delete(row_to_be_deleted)
+  session.commit()
+
+  #then delete in redis also doesn;t matter exitst or not 
+  cache_key = f"url:{short_code}"
+
+  r.delete(cache_key)
+
+  return {"message": "Link Deleted!!"}
+
+  
+
+
 
 
 
