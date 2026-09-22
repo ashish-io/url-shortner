@@ -14,7 +14,7 @@ from sqlmodel import Session, select
 
 router = APIRouter()
 
-@router.post("/link/shortern", response_model=Link)
+@router.post("/link/shortern", response_model=Link,status_code=201)
 def create_and_store_short_code(url: LinkCreate, session: Session = Depends(get_session), current_user: User = Depends(verify_token)):
   link = create_unique_short_link(session,url.long_url, current_user)
   return link
