@@ -5,7 +5,6 @@ from ..exception import UsernameAlreadyExists, EmailAlereadyExists
 from fastapi.security import OAuth2PasswordRequestForm
 from ..exception import InvalidCredentials
 
-
 from fastapi import APIRouter,Depends, HTTPException
 from sqlmodel import Session
 
@@ -24,21 +23,9 @@ def register(user: UserCreate, session: Session = Depends(get_session)):
 
 @router.post("/login")
 def login(form: OAuth2PasswordRequestForm = Depends(), session: Session = Depends(get_session)):
-  
   try:
-      token = authentication(username=form.username, password=form.password, session=session) 
-
+      token = authentication(username=form.username, password=form.password, session=session)
   except InvalidCredentials:
       raise HTTPException(status_code=401, detail="Username or Password is wrong")
 
   return {"access_token": token, "token_type": "bearer"}
-      
-
-  
-
-
-  
-
-  
-
-
