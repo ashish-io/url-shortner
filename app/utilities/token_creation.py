@@ -1,12 +1,11 @@
 from fastapi.security import OAuth2PasswordBearer
 from ..core.config import settings
 from ..core.database import get_session
-from ..models.user import User
-from ..core.config import settings
 import jwt
 from fastapi import HTTPException, Depends
-from sqlmodel import Session, select
+from sqlmodel import Session
 from datetime import datetime, timedelta
+from ..repository.user import get_user_by_username
 
 ALGORITHM = "HS256"
 TOKEN_EXPIRY_TIME = 30
@@ -24,21 +23,55 @@ def create_token(username: str):
 
   return token
 
-def verify_token(token: str = Depends(token_extractor), session: Session = Depends(get_session)):
-  try:
-    payload = jwt.decode(token, settings.secret_key, ALGORITHM)
+def verify_token(
+    token: str = Depends(token_extractor),
+    session: Session = Depends(get_session)
+):
+    headers = {"WWW-Authenticate": "Bearer"}
+
+    try:
+        payload = jwt.decode(
+            token,
+            settings.secret_key,
+            algorithms=[ALGORITHM]
+        )
+
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(
+            status_code=401,
+            detail="Token expired",
+            headers=headers
+        )
+
+    except jwt.InvalidTokenError:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token",
+            headers=headers
+        )
+
     username = payload.get("sub")
 
-    if username is None:
-      raise HTTPException(status_code=401, detail="Invalid Token")
-  except jwt.ExpiredSignatureError:
-    raise HTTPException(status_code=401, detail="Token expired")
-  except jwt.InvalidTokenError:
-    raise HTTPException(status_code=401, detail="Invalid Token")
-  
-  
-  user = session.exec(select(User).where(User.username == username)).first()
-  if not user:
-    raise HTTPException(status_code=401, detail="User not found")
+    if not username:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token",
+            headers=headers
+        )
 
-  return user
+    user = get_user_by_username(
+        username=username,
+        session=session
+    )
+
+    if user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token",
+            headers=headers
+        )
+
+    return user
+  
+
+

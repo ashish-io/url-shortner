@@ -1,4 +1,4 @@
-from ..services.redis_cofig import r
+from ..core.redis import r
 
 def is_allowed(client_id: str, limit: int, window_seconds: int) -> bool:
   key = f"ratelimit:{client_id}"
@@ -16,6 +16,3 @@ def is_allowed(client_id: str, limit: int, window_seconds: int) -> bool:
   
   return True
 
-for i in range(7):
-    result = is_allowed("test_client", limit=5, window_seconds=10)
-    print(f"Request {i+1}: {result}")

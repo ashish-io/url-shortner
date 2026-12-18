@@ -4,7 +4,7 @@ import pytest
 from sqlmodel import select
 
 from ..models.link import Link
-from ..routers import link
+from ..cache_service import link
 from ..services import rate_limiter_serivice
 
 LONG_URL = "https://example.com/articles/123?view=full"
@@ -55,8 +55,8 @@ def test_delete_link(authenticated_test_client, created_link, test_session, redi
     code = created_link["short_code"]
     response = authenticated_test_client.delete(f"/link/{code}")
 
-    assert response.status_code == 200
-    assert response.json() == {"message": "Link Deleted!!"}
+    assert response.status_code == 204
+    assert response.content == b""
     assert test_session.get(Link, created_link["id"]) is None
     redis_mock.delete.assert_called_once_with(f"url:{code}")
 

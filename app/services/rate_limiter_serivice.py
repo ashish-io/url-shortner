@@ -1,5 +1,5 @@
 from fastapi import Request, HTTPException
-from ..services.redis_cofig import r
+from ..core.redis import r
 
 
 def is_allowed(client_id: str, limit: int, window_seconds: int) -> bool:
