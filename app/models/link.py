@@ -1,3 +1,4 @@
+from pydantic import HttpUrl
 from sqlmodel import SQLModel, Field
 from datetime import datetime,timezone
 
@@ -11,7 +12,7 @@ class Link(SQLModel, table = True):
   created_by :int = Field(foreign_key = "user.id")
 
 class LinkCreate(SQLModel):
-  long_url: str
+  long_url: HttpUrl
   
 class LinkView(SQLModel):
   long_url: str

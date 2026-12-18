@@ -6,7 +6,7 @@ from ..utilities.token_creation import verify_token
 from ..services.link_service import create_short_link, search_short_link, delete_short_link
 from ..repository.link import get_all_links_byUserID
 from ..core.config import settings
-from ..exception import LinkNotFound, OwnerNotMatch
+from ..exception import LinkNotFound, OwnerNotMatch, ShortCodeGenerationFailed
 
 from fastapi import APIRouter,Depends,HTTPException
 from sqlmodel import Session
@@ -23,10 +23,13 @@ def create_and_store_short_code(
     current_user: User = Depends(verify_token)
   ):
 
-  link = create_short_link(
-    long_url = url.long_url,
-    current_user_id = current_user.id,
-    session = session)
+  try:
+    link = create_short_link(
+      long_url = str(url.long_url),
+      current_user_id = current_user.id,
+      session = session)
+  except ShortCodeGenerationFailed:
+    raise HTTPException(status_code=503, detail="Could not generate a unique short code.")
   
   return link
 

@@ -15,3 +15,6 @@ class UsernameAlreadyExists(BaseException):
 
 class InvalidCredentials(BaseException):
   pass
+
+class ShortCodeGenerationFailed(Exception):
+  pass

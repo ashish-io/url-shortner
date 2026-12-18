@@ -3,23 +3,35 @@ from sqlmodel import Session
 from ..models.link import Link
 from ..repository.link import add_link, get_link, delete_link
 from ..cache_service.link import get_cache_url, set_cache, delete_cache
-from ..exception import LinkNotFound, OwnerNotMatch
+from ..exception import LinkNotFound, OwnerNotMatch, ShortCodeGenerationFailed
+from sqlalchemy.exc import IntegrityError
 
 
 def create_short_link(long_url:str, current_user_id:int, session:Session):
-  short_code = short_code_generator()
+  MAX_ATTEMPTS = 3
 
-  link = Link(
-    long_url=long_url,
-    short_code=short_code,
-    created_by=current_user_id
-  )
+  for attempt in range(MAX_ATTEMPTS):
+    short_code = short_code_generator()
+    link = Link(
+      long_url=long_url,
+      short_code=short_code,
+      created_by=current_user_id
+    )
 
-  add_link(link, session)
-  session.commit()
-  session.refresh(link)
+    try:
+      add_link(link, session)
+      session.commit()
+    except IntegrityError as error:
+      session.rollback()
 
-  return link
+      if hasattr(error.orig, "diag") and error.orig.diag.constraint_name == "ix_link_short_code":
+        continue
+      raise
+
+    session.refresh(link)
+    return link
+
+  raise ShortCodeGenerationFailed()
 
 
 def search_short_link(short_code, session: Session):
