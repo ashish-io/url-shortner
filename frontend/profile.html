@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My links · Shortlink</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Shortlink</a>
+    <nav><a href="index.html">Shorten a link</a></nav>
+  </header>
+  <main class="profile">
+    <h1>My links</h1>
+    <p id="message" role="status"></p>
+    <div class="table-wrap">
+      <table class="links">
+        <thead>
+          <tr>
+            <th>Destination</th>
+            <th>Short link</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="linksTable"></tbody>
+      </table>
+    </div>
+  </main>
+  <script src="profile.js"></script>
+</body>
+</html>

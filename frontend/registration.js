@@ -9,11 +9,11 @@ registrationForm.addEventListener("submit", async function(event){
   const password = document.getElementById("password").value;
 
   if(password.length < 6){
-    message.textContent = "Password lenght must be greater than 6"
+    message.textContent = "Password must be at least 6 characters long."
     return ;
   }
   
-  const response = await fetch("http://localhost:8000/register", {
+  const response = await fetch("/register", {
     method:"POST",
     headers:{
 
@@ -34,8 +34,7 @@ registrationForm.addEventListener("submit", async function(event){
   const data = await response.json();
 
  
-  if(response.status === 200){
-  message.textContent = data.message;
+  if(response.ok){
 
   window.location.href = "login.html";
   }

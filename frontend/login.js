@@ -13,7 +13,7 @@ loginForm.addEventListener("submit", async function(event){
   formData.append("username", username);
   formData.append("password", password);
 
-  const response = await fetch("http://localhost:8000/login", 
+  const response = await fetch("/login",
     {
       method: "POST",
       headers: {

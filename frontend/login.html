@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · Shortlink</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <h1>Login</h1>
-<form id = "LoginForm">
-<label for  = "username">Username:</label>
-<input type = "text" id = "username">
-<label for = "password">Password:</label>
-<input type = "password" id = "password">
-<button type = "submit">Login</button>
-
-<p>
-  Don't have an account? <a href="registration.html">Register</a>
-</p>
-</form>
-<p id = message > </p>
-
-<script src="login.js"></script>
+  <header>
+    <a class="brand" href="index.html">Shortlink</a>
+    <nav><a href="registration.html">Register</a></nav>
+  </header>
+  <main class="auth">
+    <h1>Log in</h1>
+    <form id="LoginForm">
+      <label for="username">Username</label>
+      <input id="username" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+      <button>Log in</button>
+    </form>
+    <p id="message" role="status"></p>
+    <p>New here? <a href="registration.html">Create an account</a></p>
+  </main>
+  <script src="login.js"></script>
 </body>
 </html>
