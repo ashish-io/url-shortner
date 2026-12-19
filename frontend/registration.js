@@ -36,7 +36,7 @@ registrationForm.addEventListener("submit", async function(event){
  
   if(response.ok){
 
-  window.location.href = "login.html";
+  window.location.href = "index.html";
   }
   else{
     message.textContent = data.detail;

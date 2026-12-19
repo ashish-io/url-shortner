@@ -41,7 +41,7 @@ loginForm.addEventListener("submit", async function(event){
     message.textContent = "login successful"
     
 
-     window.location.href = "index.html";
+     window.location.href = "shortener.html";
   }
 
 

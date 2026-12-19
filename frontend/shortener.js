@@ -6,7 +6,7 @@ document.querySelector("form").addEventListener("submit", async function (event)
   const token = localStorage.getItem("access_token");
 
   if (!token) {
-    window.location.href = "login.html";
+    window.location.href = "index.html";
     return;
   }
 
@@ -22,7 +22,7 @@ document.querySelector("form").addEventListener("submit", async function (event)
 
     if (response.status === 401) {
       localStorage.removeItem("access_token");
-      window.location.href = "login.html";
+      window.location.href = "index.html";
       return;
     }
 

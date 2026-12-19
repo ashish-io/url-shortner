@@ -5,7 +5,7 @@ async function fetchUserLinks() {
     const tableBody = document.getElementById("linksTable")
 
     if (!token) {
-        window.location.href = "login.html"
+        window.location.href = "index.html"
         return
     }
 
@@ -19,7 +19,7 @@ async function fetchUserLinks() {
 
         if (response.status === 401) {
             localStorage.removeItem("access_token")
-            window.location.href = "login.html"
+            window.location.href = "index.html"
             return
         }
 
