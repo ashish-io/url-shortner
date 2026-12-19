@@ -40,7 +40,7 @@ def my_links(session: Session = Depends(get_session), current_user: User = Depen
 
   link_views = [LinkView(
       long_url= link.long_url,
-      short_url=f"{settings.base_url}/{link.short_code}",
+      short_url=f"{settings.base_url.rstrip('/')}/link/{link.short_code}",
       created_at=link.created_at
   ) for link in user_links]
 

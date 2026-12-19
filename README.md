@@ -14,7 +14,7 @@ docker compose ps
 
 Open [registration](http://localhost:8000/registration.html) or [API docs](http://localhost:8000/docs). FastAPI serves the frontend and creates tables on startup. Use `docker compose down` to stop the stack. The `app_data` volume keeps the SQLite database across restarts.
 
-Compose reads `SECRET_KEY` and `BASE_URL` from the environment or `.env`. It defaults to `http://localhost:8000/link` for link generation. It uses a separate database at `sqlite:////data/links.db` and connects to Redis at `redis://redis:6379/0`. Inside the app container, `localhost` points to the app itself.
+Compose reads `SECRET_KEY` and `BASE_URL` from the environment or `.env`. It defaults to `http://localhost:8000` for link generation. It uses a separate database at `sqlite:////data/links.db` and connects to Redis at `redis://redis:6379/0`. Inside the app container, `localhost` points to the app itself.
 
 To override these defaults, export `COMPOSE_DATABASE_URL` or `COMPOSE_REDIS_URL` in your shell before starting Compose. The bundled Redis service still starts. Keep these Compose-specific variables out of the app's `.env` because Settings rejects unknown keys.
 
@@ -27,7 +27,7 @@ Build with `docker build -t url-shortener .` or point your host at the Dockerfil
 | `DATABASE_URL` | Persistent database URL, e.g. `postgresql+psycopg2://user:password@db.example.com/links` |
 | `REDIS_URL` | Provider connection URL, including `rediss://` if TLS is required |
 | `SECRET_KEY` | A private random key shared across app instances and retained across deployments |
-| `BASE_URL` | Public redirect prefix, e.g. `https://short.example.com/link` without a trailing slash |
+| `BASE_URL` | Public origin, e.g. `https://short.example.com`. The app adds `/link/{short_code}`. |
 
 ## Run locally without Docker
 
@@ -45,7 +45,7 @@ Set these values in the root `.env` file, replacing the placeholder with the out
 DATABASE_URL=sqlite:///./links.db
 REDIS_URL=redis://localhost:6379/0
 SECRET_KEY=replace-with-a-random-key
-BASE_URL=http://localhost:8000/link
+BASE_URL=http://localhost:8000
 ```
 
 Run `python -m uvicorn app.core.main:app --reload` and open [the frontend](http://localhost:8000).
@@ -68,7 +68,7 @@ Redis caches destinations for one hour. The redirect route allows 10 requests pe
 With the Python environment active, run this from the repository root.
 
 ```bash
-DATABASE_URL=sqlite:// REDIS_URL=redis://localhost:6379/0 SECRET_KEY=test BASE_URL=http://localhost:8000/link \
+DATABASE_URL=sqlite:// REDIS_URL=redis://localhost:6379/0 SECRET_KEY=test BASE_URL=http://localhost:8000 \
   python -m pytest -q app/test/test_link.py
 ```
 

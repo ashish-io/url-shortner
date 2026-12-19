@@ -3,6 +3,7 @@ from unittest.mock import Mock
 import pytest
 from sqlmodel import select
 
+from ..core.config import settings
 from ..models.link import Link
 from ..cache_service import link
 from ..services import rate_limiter_serivice
@@ -35,6 +36,15 @@ def test_short_link_creation_success(created_link, test_session):
     assert row.short_code == code
     assert row.long_url == LONG_URL
     assert row.created_by == 1
+
+
+@pytest.mark.parametrize("origin", ["http://localhost:8000", "https://short.example.com/"])
+def test_my_links_redirect_url(authenticated_test_client, created_link, monkeypatch, origin):
+    monkeypatch.setattr(settings, "base_url", origin)
+    response = authenticated_test_client.get("/link/my_links")
+    assert response.status_code == 200
+    code = created_link["short_code"]
+    assert response.json()[0]["short_url"] == f"{origin.rstrip('/')}/link/{code}"
 
 
 def test_missing_long_url(authenticated_test_client):
